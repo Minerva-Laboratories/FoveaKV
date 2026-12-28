@@ -259,6 +259,11 @@ The closest work, and how FoveaKV differs:
 - End-to-end results (perplexity, retrieval, latency, memory) come from one small model (Qwen3.5-0.8B) at contexts up to
   32K tokens. The other eight models are tested offline only, on a subset of layers for the larger ones. The GPU path does not yet support key
   smoothing or GQA groups other than 4, which a dense model like Qwen3 needs.
+- **Codec v2 (this branch).** `gpu/foveakv_gpu.py` and `gpu/kernels.cu` are the codec used by HgRT: GQA groups 4 to 8
+  (`FOVEAKV_GQA_GROUP`), a fixed 10-bit log gain grid shared by all layers, exact first and last 128 tokens, and the read in
+  its reference form (keys-only pass, selection, fine pass, values pass from the stored logits; no subtract-and-add).
+  The tables above were measured with the earlier kernel (GQA group 4, subtract-and-add fine pass) and have not been
+  rerun with v2 yet.
 - The SpeCache and static mixed-precision comparisons are offline emulations, not the original systems.
 - Perplexity windows are short (256 tokens per document); differences below about 0.2% are within noise.
 - Offloading is measured on one laptop (PCIe at 6.7 GB/s) up to 64K in the full model and 128K per layer. Residual reads
